@@ -8,11 +8,15 @@
         </h5>
       
         <p class="card-subtitle mb-2 text-muted">
+          <% if transaction.type_summary.present? %>
+            <%= transaction.type_summary %> -
+          <% end %>
           <%= number_with_delimiter transaction.net_amount.round(2) %> <%= transaction.currency %> - 
           <%= transaction.description %>
         </p>
         
         <p class="card-subtitle mb-2 text-muted"><i><small>
+          <%= transaction.account_with_type %> -
           <%= transaction.created_at.strftime("%d %b %Y") %>
         </small></i></p>
         

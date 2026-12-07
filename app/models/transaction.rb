@@ -18,4 +18,14 @@ class Transaction < ApplicationRecord
 
   scope :this_period, ->(period) { where('transactions.created_at > ?', period.days.ago) }
   scope :last_period, ->(period) { where('transactions.created_at > ?', (period*2).days.ago).where('transactions.created_at < ?', period.days.ago) }
+
+  def type_summary
+    [transaction_kind, transaction_expense_type].compact_blank.map(&:humanize).join(' - ')
+  end
+
+  def account_with_type
+    return account unless account_type.present?
+
+    "#{account} (#{account_type.humanize})"
+  end
 end

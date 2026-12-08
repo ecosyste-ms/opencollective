@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_24_140201) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -170,6 +170,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_24_140201) do
     t.string "transaction_type"
     t.datetime "updated_at", null: false
     t.string "uuid"
+    t.string "account_type"
     t.index ["collective_id", "transaction_type", "created_at"], name: "idx_on_collective_id_transaction_type_created_at_e56e46ac84"
     t.index ["collective_id", "updated_at"], name: "index_transactions_on_collective_id_and_updated_at"
     t.index ["uuid"], name: "index_transactions_on_uuid", unique: true

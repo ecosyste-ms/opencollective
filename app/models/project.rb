@@ -176,9 +176,11 @@ class Project < ApplicationRecord
   end
 
   def packages_ping_urls
-    return [] if packages_count.to_i.zero?
-    packages.map do |package|
-      "https://packages.ecosyste.ms/api/v1/registries/#{package.registry_name}/packages/#{package.name}/ping"
+    packages.select(:name, :metadata).filter_map do |package|
+      registry = package.registry_name
+      next if registry.blank?
+
+      "https://packages.ecosyste.ms/api/v1/registries/#{registry}/packages/#{package.name}/ping"
     end
   end
 

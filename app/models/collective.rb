@@ -526,6 +526,7 @@ class Collective < ApplicationRecord
       puts "Loading transactions #{offset}"
       page = fetch_transactions_from_graphql(offset: offset)
       transactions = page['data']['transactions']['nodes'].map do |node|
+        counterparty = node['type'] == 'DEBIT' ? node['toAccount'] : node['fromAccount']
         {
           collective_id: id,
           uuid: node['uuid'],
@@ -535,7 +536,8 @@ class Collective < ApplicationRecord
           transaction_kind: node['kind'],
           transaction_expense_type: node['expense'] ? node['expense']['type'] : nil,
           currency: node['amount']['currency'],
-          account: node['type'] == 'DEBIT' ? node['toAccount']['slug'] : node['fromAccount']['slug'],
+          account: counterparty['slug'],
+          account_type: counterparty['type'],
           created_at: node['createdAt'],
           description: node['description']
         }
@@ -582,9 +584,11 @@ class Collective < ApplicationRecord
             }
             toAccount {
               slug
+              type
             }
             fromAccount {
               slug
+              type
             }
           }
         }

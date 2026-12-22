@@ -8,33 +8,14 @@ class ProjectsController < ApplicationController
   end
 
   def index
-    @scope = Project.with_repository.active
+    scope = Project.with_repository.active
+    scope = scope.keyword(params[:keyword]) if params[:keyword].present?
+    scope = scope.owner(params[:owner]) if params[:owner].present?
+    scope = scope.language(params[:language]) if params[:language].present?
+    scope = params[:sort] == 'url' ? scope.order(:url) : scope.order(id: :desc)
 
-    if params[:keyword].present?
-      @scope = @scope.keyword(params[:keyword])
-    end
-
-    if params[:owner].present?
-      @scope = @scope.owner(params[:owner])
-    end
-
-    if params[:language].present?
-      @scope = @scope.language(params[:language])
-    end
-
-    if params[:sort].present? || params[:order].present?
-      sort = sanitize_sort(Project.sortable_columns)
-      if params[:order] == 'asc'
-        @scope = @scope.order(sort.asc.nulls_last)
-      else
-        @scope = @scope.order(sort.desc.nulls_last)
-      end
-    else
-      @scope = @scope.order_by_stars
-    end
-
-    @pagy, @projects = pagy(@scope)
-    fresh_when(@projects, public: true)
+    @pagy, @projects = pagy_countless(scope)
+    fresh_when(etag: [request.fullpath, @projects, @pagy.next], public: true)
   end
 
   def lookup

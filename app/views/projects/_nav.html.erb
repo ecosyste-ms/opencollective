@@ -24,17 +24,18 @@
         Advisories
       </a>
     </li>
-    <li class="nav-item ms-auto">
-      <div class="dropdown">
-        <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-          Sort
-        </button>
-        <ul class="dropdown-menu">
-          <li><a class="dropdown-item <%= 'active' if params[:sort] == 'last_synced_at' %>" href="<%= url_for(sort: 'last_synced_at', order: 'desc') %>">Recently synced</a></li>
-          <li><a class="dropdown-item <%= 'active' if params[:sort] == 'created_at' %>" href="<%= url_for(sort: 'created_at', order: 'desc') %>">Recently created</a></li>
-          <li><a class="dropdown-item <%= 'active' if params[:sort] == 'updated_at' %>" href="<%= url_for(sort: 'updated_at', order: 'desc') %>">Recently updated</a></li>
-          <li><a class="dropdown-item <%= 'active' if params[:stars] == 'stars' %>" href="<%= url_for(sort: nil, order: nil) %>">Stars</a></li>
-        </ul>
-      </div>
-    </li>
+    <% if action_name == 'index' %>
+      <% filters = request.query_parameters.slice('keyword', 'owner', 'language', 'per_page') %>
+      <li class="nav-item ms-auto">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Sort
+          </button>
+          <ul class="dropdown-menu">
+            <li><%= link_to 'Recently added', projects_path(filters), class: class_names('dropdown-item', active: params[:sort] != 'url') %></li>
+            <li><%= link_to 'Alphabetical', projects_path(filters.merge(sort: 'url')), class: class_names('dropdown-item', active: params[:sort] == 'url') %></li>
+          </ul>
+        </div>
+      </li>
+    <% end %>
   </ul>

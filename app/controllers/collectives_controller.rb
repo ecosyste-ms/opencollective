@@ -13,12 +13,6 @@ class CollectivesController < ApplicationController
       scope = scope.order('balance desc nulls last')
     end
     
-    @period = period
-    @range = range
-    @interval = interval
-    @end_date = 1.month.ago.end_of_month
-    @start_date = 1.year.ago
-
     @pagy, @collectives = pagy(scope)
     fresh_when(@collectives, public: true)
   end
@@ -90,11 +84,5 @@ class CollectivesController < ApplicationController
   def transactions
     @collective = Collective.find_by_slug!(params[:id])
     @pagy, @transactions = pagy(@collective.transactions.order('created_at DESC'))
-  end
-
-  def charts
-    @collectives_by_total_donations = Collective.opensource.where('total_donations > 0').order('total_donations DESC').pluck(:slug, :total_donations)
-
-    @top_50_collectives_by_total_donations = @collectives_by_total_donations.first(50)
   end
 end

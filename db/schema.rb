@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_24_140201) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_143300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -141,6 +141,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_24_140201) do
     t.json "repository"
     t.datetime "updated_at", null: false
     t.string "url"
+    t.index "((repository ->> 'archived'::text)), (((repository ->> 'stargazers_count'::text))::integer) DESC NULLS LAST", name: "index_projects_on_archived_and_stars", where: "(repository IS NOT NULL)"
+    t.index "((repository ->> 'archived'::text)), updated_at DESC", name: "index_projects_on_archived_and_updated_at", where: "(repository IS NOT NULL)"
     t.index ["collective_id"], name: "index_projects_on_collective_id"
     t.index ["url"], name: "index_projects_on_url", unique: true
   end

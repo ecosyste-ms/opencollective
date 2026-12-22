@@ -69,12 +69,8 @@ Rails.application.routes.draw do
   get 'charts/transactions', to: 'charts#transactions', as: :transactions_chart
   get 'charts/issues', to: 'charts#issues', as: :issues_chart
   get 'charts/commits', to: 'charts#commits', as: :commits_chart
-  get 'charts/tags', to: 'charts#tags', as: :tags_chart
-
 
   resources :exports, only: [:index], path: 'open-data'
-
-  get '/charts', to: 'collectives#charts'
 
   get '/audit/user_owners', to: 'audit#user_owners'
   get '/audit/no_projects', to: 'audit#no_projects'

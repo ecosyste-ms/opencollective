@@ -57,6 +57,12 @@ module Charts
       data
     end
 
+    def top_chart_counts(counts)
+      top = counts.min_by(10) { |label, count| [-count, label.to_s] }.to_h
+      top['Others'] = counts.values.sum - top.values.sum if counts.size > top.size
+      top
+    end
+
     def issue_chart_data(scope, kind:, range:, start_date:, end_date:)
       start_date = start_date.presence || range.days.ago
       end_date = end_date.presence || Date.today
@@ -66,35 +72,11 @@ module Charts
 
       case kind
       when 'issues_and_pull_requests_pie_by_project'
-        limit = 10
-        all = scope.joins(:project).group('projects.url').count
-        top = all.first(limit).sort_by{|k,v| -v}.to_h
-        if all.length > limit
-          others = all.except(*top.keys).values.sum
-          data = top.merge({'Others' => others})
-        else
-          data = top
-        end
+        data = top_chart_counts(scope.joins(:project).group('projects.url').count)
       when 'issues_and_pull_requests_pie_by_contributor'
-        limit = 10
-        all = scope.group(:user).count
-        top = all.first(limit).sort_by{|k,v| -v}.to_h
-        if all.length > limit
-          others = all.except(*top.keys).values.sum
-          data = top.merge({'Others' => others})
-        else
-          data = top
-        end
+        data = top_chart_counts(scope.group(:user).count)
       when 'contributor_roles_pie'
-        limit = 10
-        all = scope.group(:author_association).count
-        top = all.first(limit).sort_by{|k,v| -v}.to_h
-        if all.length > limit
-          others = all.except(*top.keys).values.sum
-          data = top.merge({'Others' => others})
-        else
-          data = top
-        end
+        data = top_chart_counts(scope.group(:author_association).count)
       end
       data
     end
@@ -108,25 +90,9 @@ module Charts
 
       case kind
       when 'project_commits_pie'
-        limit = 10
-        all = scope.joins(:project).group('projects.url').count
-        top = all.first(limit).sort_by{|k,v| -v}.to_h
-        if all.length > limit
-          others = all.except(*top.keys).values.sum
-          data = top.merge({'Others' => others})
-        else
-          data = top
-        end
+        data = top_chart_counts(scope.joins(:project).group('projects.url').count)
       when 'commit_authors_pie'
-        limit = 10
-        all = scope.group(:author).count
-        top = all.first(limit).sort_by{|k,v| -v}.to_h
-        if all.length > limit
-          others = all.except(*top.keys).values.sum
-          data = top.merge({'Others' => others})
-        else
-          data = top
-        end
+        data = top_chart_counts(scope.group(:author).count)
       when 'changes_pie'
         additions = scope.sum(:additions)
         deletions = scope.sum(:deletions)

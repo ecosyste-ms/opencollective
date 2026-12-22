@@ -1,4 +1,13 @@
 ENV["RAILS_ENV"] ||= "test"
+
+if ENV["COVERAGE"] == "1"
+  require "simplecov"
+  SimpleCov.start "rails" do
+    enable_coverage :branch
+    group "Workers", "app/sidekiq"
+  end
+end
+
 require_relative "../config/environment"
 require "rails/test_help"
 

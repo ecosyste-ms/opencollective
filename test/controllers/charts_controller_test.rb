@@ -59,6 +59,19 @@ class ChartsControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ 'MEMBER' => 2 }, chart('/charts/issues', 'contributor_roles_pie', **filters))
   end
 
+  test 'the ten most active contributors are selected before grouping the rest' do
+    12.times do |i|
+      (i + 1).times do
+        @project.issues.create!(user: "user-#{i}", created_at: @date)
+        @project.commits.create!(author: "user-#{i}", timestamp: @date)
+      end
+    end
+
+    expected = (2..11).to_h { |i| ["user-#{i}", i + 1] }.merge('Others' => 3)
+    assert_equal expected, chart('/charts/issues', 'issues_and_pull_requests_pie_by_contributor', project_ids: @project.id)
+    assert_equal expected, chart('/charts/commits', 'commit_authors_pie', project_ids: @project.id)
+  end
+
   test 'commit charts use commit timestamps and restrict projects by collective' do
     commit = { author: 'alice', timestamp: @date, additions: 20, deletions: 8 }
     @project.commits.create!(commit)

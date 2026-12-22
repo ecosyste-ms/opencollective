@@ -56,6 +56,7 @@ group :development do
 end
 
 group :test do
+  gem "simplecov", require: false
   gem "shoulda-matchers"
   gem "shoulda-context", "~> 3.0.0.rc1"
   gem "webmock"

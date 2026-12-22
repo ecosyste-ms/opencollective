@@ -524,7 +524,7 @@ class Collective < ApplicationRecord
     offset = 0
     while offset < total_count
       puts "Loading transactions #{offset}"
-      page = fetch_transactions_from_graphql(offset: offset)
+      page = offset.zero? ? first_page : fetch_transactions_from_graphql(offset: offset)
       transactions = page['data']['transactions']['nodes'].map do |node|
         {
           collective_id: id,

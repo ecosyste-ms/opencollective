@@ -29,11 +29,13 @@ class SyncCollectiveWorkerTest < ActiveSupport::TestCase
     debit = credit.merge(uuid: 'expense', type: 'DEBIT', kind: 'EXPENSE', expense: { type: 'INVOICE' },
                          fromAccount: { slug: 'demo' }, toAccount: { slug: 'vendor' },
                          amount: { value: -50, currency: 'USD' }, netAmount: { value: -50 })
-    stub_page(0, credits, 1001)
-    stub_page(1000, [debit], 1001)
+    first_page = stub_page(0, credits, 1001)
+    second_page = stub_page(1000, [debit], 1001)
 
     capture_io { SyncCollectiveWorker.new.perform(@collective.id) }
 
+    assert_requested first_page, times: 1
+    assert_requested second_page, times: 1
     assert_equal 'Demo', @collective.reload.name
     assert_equal 1001, @collective.transactions.count
     assert_equal 'donor', @collective.transactions.find_by!(uuid: 'payment-0').account

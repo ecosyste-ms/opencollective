@@ -14,7 +14,8 @@ class SyncProjectWorkerTest < ActiveSupport::TestCase
     stub_request(:get, 'https://repos.ecosyste.ms/api/v1/repositories/lookup')
       .with(query: { url: url }).to_return(body: repo.to_json)
     ping = stub_request(:get, 'https://repos.ecosyste.ms/api/v1/hosts/GitHub/repositories/example/moved/ping')
-    existing = @project.packages.create!(name: 'demo', ecosystem: 'rubygems', metadata: { 'keywords' => [], 'registry' => { 'name' => 'rubygems.org' } })
+    existing = @project.packages.create!(name: 'demo', ecosystem: 'rubygems', metadata: { 'keywords' => [] })
+    @project.packages.create!(name: 'unlisted', ecosystem: 'rubygems', metadata: {})
     %w[demo demo-cli].each_with_index do |name, index|
       package = { name: name, ecosystem: 'rubygems', purl: "pkg:gem/#{name}", registry: { name: 'rubygems.org' },
                   downloads: 42, repo_metadata: repo }
@@ -30,11 +31,13 @@ class SyncProjectWorkerTest < ActiveSupport::TestCase
     assert_equal url, @project.reload.url
     assert_equal 'example/moved', @project.repository['full_name']
     assert_equal %w[ruby tools], @project.keywords
-    assert_equal %w[pkg:gem/demo pkg:gem/demo-cli], @project.packages.order(:name).pluck(:purl)
+    assert_equal %w[pkg:gem/demo pkg:gem/demo-cli], @project.packages.order(:name).pluck(:purl).compact
     assert_equal 42, existing.reload.metadata['downloads']
     refute existing.metadata.key?('repo_metadata')
     assert_predicate @project.last_synced_at, :present?
     assert_requested ping
+    assert_requested :get, "https://packages.ecosyste.ms/api/v1/registries/rubygems.org/packages/demo/ping"
+    assert_requested :get, "https://packages.ecosyste.ms/api/v1/registries/rubygems.org/packages/demo-cli/ping"
   end
 
   test 'a recently synced project skips network requests' do

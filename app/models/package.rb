@@ -17,7 +17,7 @@ class Package < ApplicationRecord
   end
 
   def registry_name
-    metadata["registry"]["name"]
+    metadata&.dig('registry', 'name')
   end
 
   def keywords
